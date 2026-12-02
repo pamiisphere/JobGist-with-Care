@@ -38,6 +38,8 @@ import {
   AIApplicantSummary,
   FeedbackCorrection,
   PlatformReview,
+  MatchRanking,
+  MatchRankingItem,
   NotificationRow,
   CandidateCaregiverCard,
   JobFeedCard,
@@ -2648,6 +2650,51 @@ export function submitPlatformReview(payload: {
     }));
   }
   return newReview;
+}
+
+/**
+ * Family ranks up to 4 mutual matches (Objective 2 ground truth).
+ * The caller sends family_rank / system_rank / fit_score; distance and the summary model are filled here.
+ */
+export function submitMatchRanking(payload: {
+  family_id: string;
+  job_post_id: string | null;
+  items: Omit<MatchRankingItem, 'distance_km' | 'summary_model'>[];
+  shown_order: string[];
+  top_reasons: string[];
+}): MatchRanking {
+  const summaries = getStored<Record<string, AIApplicantSummary>>(STORAGE_KEYS.AI_SUMMARIES, {});
+  const distances = getStored<Record<string, number | null>>(STORAGE_KEYS.LIVE_DISTANCES, {});
+  const items: MatchRankingItem[] = payload.items.map((it) => {
+    const d = distances[it.caregiver_id];
+    return {
+      ...it,
+      distance_km: typeof d === 'number' ? d : null,
+      summary_model: summaries[`${payload.job_post_id}:${it.caregiver_id}`]?.model_name ?? null,
+    };
+  });
+  const row: MatchRanking = {
+    id: `rank-${Date.now()}`,
+    family_id: payload.family_id,
+    job_post_id: payload.job_post_id,
+    items,
+    shown_order: payload.shown_order,
+    top_reasons: payload.top_reasons,
+    created_at: new Date().toISOString(),
+  };
+  const all = getStored<MatchRanking[]>('jg_match_rankings', []);
+  all.unshift(row);
+  setStored('jg_match_rankings', all);
+  if (LIVE) {
+    track(Live.saveMatchRanking({
+      family_id: row.family_id,
+      job_post_id: row.job_post_id,
+      items: row.items,
+      shown_order: row.shown_order,
+      top_reasons: row.top_reasons,
+    }));
+  }
+  return row;
 }
 
 /** Task timing for Objective 1 (no-op when not live). */

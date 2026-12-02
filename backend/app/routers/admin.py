@@ -6,6 +6,9 @@ These tables are service_role only (or per-user RLS), so the frontend reads them
 """
 from collections import defaultdict
 from statistics import median
+from itertools import permutations
+from math import log2
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, Query
 from app.auth import CurrentUser, require_admin
@@ -75,7 +78,10 @@ def ai_stats(days: int = Query(30, ge=1, le=365),
                                   "success", "error_message", "is_eval_run")}
               for r in rows[:50]]
 
-    return {"days": days, "include_eval": include_eval, "eval_calls_hidden":
+    ranking = _ranking_stats(_all("match_rankings", "items,top_reasons,created_at", since))
+
+    return {"days": days,
+            "ranking": ranking, "include_eval": include_eval, "eval_calls_hidden":
             0 if include_eval else len(all_rows) - len(rows),
             "totals": _summary(rows), "by_group": by_group, "by_day": by_day, "recent": recent}
 
@@ -109,6 +115,48 @@ def _minutes(a: str | None, b: str | None):
     d = (datetime.fromisoformat(b.replace("Z", "+00:00")) - datetime.fromisoformat(a.replace("Z", "+00:00")))
     m = d.total_seconds() / 60
     return m if m >= 0 else None
+
+
+# ---------------------------------------------------------------------------
+# Matching vs. family ranking (Objective 2 ground truth)
+# ---------------------------------------------------------------------------
+def _ndcg(order: list[str], family_rank: dict[str, int]) -> float:
+    """NDCG@n of an ordering, graded relevance = n - family_rank + 1 (rank 1 is most relevant)."""
+    n = len(family_rank)
+    rel = {k: n - r + 1 for k, r in family_rank.items()}
+    dcg = sum(rel[k] / log2(i + 2) for i, k in enumerate(order))
+    idcg = sum(v / log2(i + 2) for i, v in enumerate(sorted(rel.values(), reverse=True)))
+    return dcg / idcg if idcg else 0.0
+
+def _ranking_stats(rows: list[dict]) -> dict:
+    acc = {m: ([], []) for m in ("system", "distance", "random")}   # (ndcg values, top-1 hits)
+    for row in rows:
+        items = row.get("items") or []
+        if len(items) < 2:
+            continue
+        fam = {it["caregiver_id"]: int(it["family_rank"]) for it in items}
+        best = min(fam, key=fam.get)
+        sys_order = [it["caregiver_id"] for it in sorted(items, key=lambda it: it["system_rank"])]
+        acc["system"][0].append(_ndcg(sys_order, fam))
+        acc["system"][1].append(1.0 if sys_order[0] == best else 0.0)
+        if all(it.get("distance_km") is not None for it in items):
+            d_order = [it["caregiver_id"] for it in sorted(items, key=lambda it: it["distance_km"])]
+            acc["distance"][0].append(_ndcg(d_order, fam))
+            acc["distance"][1].append(1.0 if d_order[0] == best else 0.0)
+        perms = list(permutations(fam))                  # n <= 4, so at most 24 orders
+        acc["random"][0].append(sum(_ndcg(list(p), fam) for p in perms) / len(perms))
+        acc["random"][1].append(1 / len(fam))
+
+    def summ(m: str) -> dict:
+        nd, t1 = acc[m]
+        return {"method": m, "n": len(nd),
+                "ndcg": round(sum(nd) / len(nd), 3) if nd else None,
+                "top1_hit": round(sum(t1) / len(t1), 3) if t1 else None}
+
+    reasons = Counter(r for row in rows for r in (row.get("top_reasons") or []))
+    return {"rankings": len(rows),
+            "methods": [summ(m) for m in ("system", "distance", "random")],
+            "top_reasons": [{"reason": r, "count": c} for r, c in reasons.most_common(10)]}
 
 @router.get("/eval-stats")
 def eval_stats(days: int = Query(30, ge=1, le=365), _: CurrentUser = Depends(require_admin)):

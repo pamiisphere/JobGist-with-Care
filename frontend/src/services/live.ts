@@ -360,6 +360,7 @@ function toSummary(r: any): AIApplicantSummary {
     },
     is_active: r.is_active,
     created_at: r.created_at,
+    model_name: r.model_name ?? null,
   };
 }
 
@@ -881,6 +882,14 @@ export async function savePlatformReview(uid: string, r: PlatformReviewWrite) {
 // is written to task_events. Only the first finish per user/step is kept.
 // Never throws: tracking must not break the real flow.
 // ---------------------------------------------------------------------------
+/** Family ranking of mutual matches (ground truth for Objective 2 matching evaluation). */
+export async function saveMatchRanking(r: {
+  family_id: string; job_post_id: string | null; items: unknown[]; shown_order: string[]; top_reasons: string[];
+}) {
+  const { error } = await sb().from('match_rankings').insert(r);
+  if (error) throw error;
+}
+
 export type TaskStep = 'signup' | 'onboarding_form' | 'post_job';
 const taskKey = (step: TaskStep) => `jg_task_start_${step}`;
 
@@ -954,8 +963,14 @@ export async function adminAiStats(
 
 /** Objective 1 numbers: feedback answers + task completion. */
 export interface QuestionStat { n: number; mean: number | null; pct_4_or_more: number | null }
+export interface RankingMethodStat { method: 'system' | 'distance' | 'random'; n: number; ndcg: number | null; top1_hit: number | null }
 export interface EvalStats {
   days: number;
+  ranking?: {
+    rankings: number;
+    methods: RankingMethodStat[];
+    top_reasons: { reason: string; count: number }[];
+  };
   reviews: {
     total: number;
     by_role: Partial<Record<'caregiver' | 'family', number>>;

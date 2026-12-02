@@ -464,6 +464,27 @@ export interface AIApplicantSummary {
   };
   is_active: boolean;
   created_at: string;
+  model_name?: string | null; // model that wrote this summary (live only)
+}
+
+export interface MatchRankingItem {
+  caregiver_id: string;
+  match_id: string;
+  family_rank: number; // 1 = family's first choice
+  system_rank: number; // 1 = highest rule-based score among the compared caregivers
+  fit_score: number;
+  distance_km: number | null;
+  summary_model: string | null;
+}
+
+export interface MatchRanking {
+  id: string;
+  family_id: string;
+  job_post_id: string | null;
+  items: MatchRankingItem[];
+  shown_order: string[];
+  top_reasons: string[];
+  created_at: string;
 }
 
 export interface FeedbackCorrection {

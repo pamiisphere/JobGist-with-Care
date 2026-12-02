@@ -21,6 +21,7 @@ import {
   toggleFavoriteJob,
   swipeJob,
   swipeCaregiver,
+  submitMatchRanking,
 } from '@/services/api';
 import { MatchContactInfo, NotificationRow, CARE_ROLES_META, CASE_TYPES_V3 } from '@/types/database';
 import {
@@ -83,6 +84,11 @@ function MatchesContent() {
   const [isMutualCompareMode, setIsMutualCompareMode] = useState(false);
   const [selectedMutualForCompare, setSelectedMutualForCompare] = useState<string[]>([]);
   const [showMutualCompareModal, setShowMutualCompareModal] = useState(false);
+  // Family ranking of mutual matches (Objective 2 ground truth). Cards are shown in random order.
+  const [mutualCompareOrder, setMutualCompareOrder] = useState<string[]>([]);
+  const [familyRanks, setFamilyRanks] = useState<Record<string, number>>({});
+  const [topReasons, setTopReasons] = useState<string[]>([]);
+  const [rankingSaved, setRankingSaved] = useState(false);
 
   // Platform evaluation form (Objective 1). 0 = not answered yet (no default bias).
   const [reviewScores, setReviewScores] = useState<Record<string, number>>({});
@@ -203,6 +209,83 @@ function MatchesContent() {
 
   const mutualMatches = matches.filter((m) => m.isMutual);
   const isCaregiverRole = currentUser.role === 'caregiver';
+
+  // ---- Mutual-match ranking (families only) ----
+  const mutualCompareRows = mutualCompareOrder
+    .map((id) => mutualMatches.find((m) => m.match.id === id))
+    .filter((m): m is (typeof mutualMatches)[number] => !!m);
+
+  const openMutualCompare = () => {
+    // Fisher-Yates shuffle so the family does not simply copy the system's order
+    const ids = [...selectedMutualForCompare];
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    setMutualCompareOrder(ids);
+    setFamilyRanks({});
+    setTopReasons([]);
+    setRankingSaved(false);
+    setShowMutualCompareModal(true);
+  };
+
+  // Each rank can be held by one person; picking a taken rank swaps the two
+  const setRank = (matchId: string, rank: number) =>
+    setFamilyRanks((prev) => {
+      const next = { ...prev };
+      const holder = Object.keys(next).find((k) => next[k] === rank);
+      if (holder && holder !== matchId) {
+        if (next[matchId]) next[holder] = next[matchId];
+        else delete next[holder];
+      }
+      next[matchId] = rank;
+      return next;
+    });
+
+  const rankingComplete =
+    mutualCompareRows.length >= 2 && mutualCompareRows.every((m) => familyRanks[m.match.id]);
+  const topPick = mutualCompareRows.find((m) => familyRanks[m.match.id] === 1) || null;
+
+  const reasonOptions: { code: string; label: string }[] = topPick
+    ? [
+        ...topPick.skills
+          .filter((sk) => sk.comfort_level === 'experienced' || sk.comfort_level === 'trained')
+          .map((sk) => ({
+            code: `tag:${sk.case_type}`,
+            label: CASE_TYPES_V3[sk.case_type]?.short_label_th || String(sk.case_type),
+          })),
+        { code: 'distance', label: 'บ้านใกล้' },
+        { code: 'wage', label: 'ค่าจ้างเหมาะสม' },
+        { code: 'experience', label: 'ประสบการณ์ / ใบรับรอง' },
+        { code: 'profile', label: 'ถูกใจจากโปรไฟล์' },
+      ]
+    : [];
+
+  const toggleReason = (code: string) =>
+    setTopReasons((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : prev.length >= 3 ? prev : [...prev, code]
+    );
+
+  const handleSaveRanking = () => {
+    if (!rankingComplete || topReasons.length === 0) return;
+    // System rank = order by rule-based score among the compared caregivers (ties keep list order)
+    const bySystem = [...mutualCompareRows].sort((a, b) => b.fit_score - a.fit_score);
+    submitMatchRanking({
+      family_id: currentUser.id,
+      job_post_id: mutualCompareRows[0]?.job?.id ?? null,
+      items: mutualCompareRows.map((m) => ({
+        caregiver_id: m.match.caregiver_id,
+        match_id: m.match.id,
+        family_rank: familyRanks[m.match.id],
+        system_rank: bySystem.findIndex((x) => x.match.id === m.match.id) + 1,
+        fit_score: m.fit_score,
+      })),
+      shown_order: mutualCompareRows.map((m) => m.match.caregiver_id),
+      top_reasons: topReasons,
+    });
+    setRankingSaved(true);
+    showToast('บันทึกอันดับแล้ว', 'ขอบคุณที่ช่วยให้ระบบจับคู่ได้ดีขึ้น');
+  };
 
   // Outgoing pending matches: current user sent a like and is waiting for the other party
   const pendingOutgoing = matches.filter((m) => {
@@ -355,7 +438,7 @@ function MatchesContent() {
                           showToast('เปรียบเทียบได้สูงสุด 4 ท่าน', 'กรุณาลดจำนวนที่เลือกลงเหลือไม่เกิน 4 ท่าน');
                           return;
                         }
-                        setShowMutualCompareModal(true);
+                        openMutualCompare();
                       }
                     }}
                     className={`px-4 py-2 text-xs font-bold border-2 border-indigo-950 riso-shadow-sm riso-btn-active cursor-pointer flex items-center justify-center gap-2 transition-all ${
@@ -1301,8 +1384,7 @@ function MatchesContent() {
                   <thead>
                     <tr className="border-b-2 border-indigo-950 bg-stone-50">
                       <th className="p-3 font-mono font-bold text-stone-500 w-36 shrink-0">เกณฑ์เปรียบเทียบ</th>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, otherProfile, details, fit_score, job }) => (
                           <th key={match.id} className="p-3 text-center min-w-[180px] sm:min-w-[200px]">
                             <div className="flex flex-col items-center space-y-2">
@@ -1325,15 +1407,14 @@ function MatchesContent() {
                   </thead>
                   <tbody className="divide-y divide-stone-200">
                     {/* AI Fit Score Row */}
-                    <tr className="bg-purple-50/60">
+                    <tr className={`bg-purple-50/60 ${isCaregiverRole ? '' : 'hidden'}`}>
                       <td className="p-3 font-bold text-indigo-950 bg-purple-100/70">
                         <div className="flex items-center gap-1.5">
                           <SparklesIcon className="w-3.5 h-3.5 text-[#D946EF]" />
                           <span>คะแนนตรงตามเงื่อนไข</span>
                         </div>
                       </td>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, fit_score }) => (
                           <td key={match.id} className="p-3 text-center">
                             <span className="font-mono font-black text-lg sm:text-xl text-[#D946EF] inline-block px-3 py-1 bg-white border-2 border-indigo-950 riso-shadow-sm">
@@ -1380,8 +1461,7 @@ function MatchesContent() {
                       <td className="p-3 font-bold text-indigo-950 bg-stone-50/50">
                         {currentUser.role === 'caregiver' ? 'เคสที่ต้องการ' : 'บทบาท / ตำแหน่ง'}
                       </td>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, details, otherProfile, skills }) => (
                           <td key={match.id} className="p-3 text-center text-stone-800 font-medium">
                             {currentUser.role === 'caregiver' ? (
@@ -1408,8 +1488,7 @@ function MatchesContent() {
                       <td className="p-3 font-bold text-indigo-950 bg-stone-50/50">
                         {currentUser.role === 'caregiver' ? 'พื้นที่ / ระยะทาง' : 'ประสบการณ์'}
                       </td>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, details, job }) => (
                           <td key={match.id} className="p-3 text-center font-mono font-bold text-indigo-950 text-sm">
                             {currentUser.role === 'caregiver'
@@ -1424,8 +1503,7 @@ function MatchesContent() {
                       <td className="p-3 font-bold text-indigo-950 bg-stone-50/50">
                         {currentUser.role === 'caregiver' ? 'งบประมาณค่าจ้าง' : 'ค่าจ้างคาดหวัง'}
                       </td>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, details, job }) => (
                           <td key={match.id} className="p-3 text-center">
                             {currentUser.role === 'caregiver' ? (
@@ -1464,8 +1542,7 @@ function MatchesContent() {
                       <td className="p-3 font-bold text-indigo-950 bg-stone-50/50">
                         {currentUser.role === 'caregiver' ? 'สถานที่ทำงาน' : 'สถานที่พักอาศัย'}
                       </td>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, details, job }) => (
                           <td key={match.id} className="p-3 text-center font-mono text-stone-700">
                             {currentUser.role === 'caregiver'
@@ -1478,8 +1555,7 @@ function MatchesContent() {
                     {/* Work Arrangement */}
                     <tr>
                       <td className="p-3 font-bold text-indigo-950 bg-stone-50/50">รูปแบบงานที่รับ</td>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, details, job }) => {
                           const arrangement = currentUser.role === 'caregiver'
                             ? job?.work_arrangement
@@ -1499,8 +1575,7 @@ function MatchesContent() {
                       <td className="p-3 font-bold text-indigo-950 bg-stone-50/50">
                         {currentUser.role === 'caregiver' ? 'สถานะการติดต่อ' : 'ใบประกาศนียบัตร'}
                       </td>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, certs }) => (
                           <td key={match.id} className="p-3 text-center">
                             {currentUser.role === 'caregiver' ? (
@@ -1525,8 +1600,7 @@ function MatchesContent() {
                     {/* Case Skills */}
                     <tr>
                       <td className="p-3 font-bold text-indigo-950 bg-stone-50/50">ทักษะเคสการดูแล</td>
-                      {mutualMatches
-                        .filter((m) => selectedMutualForCompare.includes(m.match.id))
+                      {mutualCompareRows
                         .map(({ match, skills }) => (
                           <td key={match.id} className="p-3 text-center">
                             <div className="flex flex-wrap justify-center gap-1 max-w-[220px] mx-auto">
@@ -1550,7 +1624,89 @@ function MatchesContent() {
                 </table>
               </div>
 
-              {/* Modal Footer */}
+              {/* Family ranking (ground truth for matching evaluation) */}
+              {!isCaregiverRole && mutualCompareRows.length >= 2 && (
+                <div className="p-4 sm:p-6 border-t-2 border-indigo-950 bg-white space-y-4">
+                  <div className="space-y-1">
+                    <h4 className="text-base sm:text-lg font-black text-indigo-950">จัดอันดับผู้ดูแลที่คุณอยากจ้าง</h4>
+                    <p className="text-sm text-stone-600">กดเลข 1 ให้คนที่อยากจ้างมากที่สุด ข้อมูลนี้ใช้ปรับปรุงการจับคู่ ผู้ดูแลจะไม่เห็นอันดับนี้</p>
+                  </div>
+
+                  {rankingSaved ? (
+                    <div className="p-3 bg-emerald-100 border-2 border-emerald-900 text-emerald-950 font-bold text-sm">
+                      ✓ บันทึกอันดับแล้ว ขอบคุณค่ะ
+                    </div>
+                  ) : (
+                    <>
+                      <div className="space-y-2">
+                        {mutualCompareRows.map(({ match, otherProfile }) => (
+                          <div key={match.id} className="flex flex-wrap items-center justify-between gap-2 border-2 border-indigo-950 p-2.5">
+                            <span className="font-bold text-sm text-indigo-950">{otherProfile?.display_name}</span>
+                            <div className="flex gap-1.5" role="radiogroup" aria-label={`อันดับของ ${otherProfile?.display_name || ''}`}>
+                              {mutualCompareRows.map((_, idx) => {
+                                const r = idx + 1;
+                                const sel = familyRanks[match.id] === r;
+                                return (
+                                  <button
+                                    key={r}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={sel}
+                                    onClick={() => setRank(match.id, r)}
+                                    className={`w-11 h-11 border-2 border-indigo-950 font-mono font-bold text-sm riso-btn-active ${
+                                      sel ? 'bg-[#1E1B4B] text-white riso-shadow-sm' : 'bg-white text-indigo-950 hover:bg-stone-50'
+                                    }`}
+                                  >
+                                    {r}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {topPick && (
+                        <div className="space-y-2">
+                          <p className="text-sm font-bold text-indigo-950">
+                            ทำไมเลือก {topPick.otherProfile?.display_name} เป็นอันดับ 1? <span className="font-normal text-stone-500">(เลือก 1–3 ข้อ)</span>
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {reasonOptions.map((o) => {
+                              const on = topReasons.includes(o.code);
+                              return (
+                                <button
+                                  key={o.code}
+                                  type="button"
+                                  aria-pressed={on}
+                                  onClick={() => toggleReason(o.code)}
+                                  className={`min-h-[40px] px-3 text-sm font-bold border-2 border-indigo-950 ${
+                                    on ? 'bg-[#D946EF] text-white' : 'bg-white text-indigo-950 hover:bg-stone-50'
+                                  }`}
+                                >
+                                  {o.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={!rankingComplete || topReasons.length === 0}
+                        onClick={handleSaveRanking}
+                        className="min-h-[44px] px-6 bg-indigo-950 text-white font-black text-sm border-2 border-indigo-950 riso-shadow hover:bg-[#2E1065] disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        บันทึกอันดับ
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              
+{/* Modal Footer */}
               <div className="p-4 sm:p-5 border-t-2 border-indigo-950 bg-[#FAF9F6] flex items-center justify-between">
                 <span className="text-xs text-stone-500 font-mono">
                   เปรียบเทียบข้อมูลคู่แมตช์ที่ตอบรับตรงกันแล้ว

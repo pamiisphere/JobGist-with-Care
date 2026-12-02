@@ -29,6 +29,8 @@ import {
   MapPinIcon,
 } from '@/components/Icons';
 
+const WAGE_UNIT_TH: Record<string, string> = { month: 'เดือน', day: 'วัน', hour: 'ชม.' };
+
 function ApplicantsContent() {
   const searchParams = useSearchParams();
   const cur = getCurrentUser();
@@ -129,6 +131,45 @@ function ApplicantsContent() {
     );
   };
 
+  // ---- View mode: swipe cards or a filterable list ----
+  const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
+  React.useEffect(() => {
+    try { if (localStorage.getItem('jg_applicants_view') === 'list') setViewMode('list'); } catch { /* ignore */ }
+  }, []);
+  const changeView = (v: 'card' | 'list') => {
+    setViewMode(v);
+    try { localStorage.setItem('jg_applicants_view', v); } catch { /* ignore */ }
+  };
+  const [sortBy, setSortBy] = useState<'fit' | 'distance' | 'wage' | 'experience'>('fit');
+  const [maxKm, setMaxKm] = useState(0);
+  const [genderFilter, setGenderFilter] = useState<'any' | 'female' | 'male'>('any');
+  const [skillFilter, setSkillFilter] = useState('');
+  const [onlyCerts, setOnlyCerts] = useState(false);
+  const [onlyLikedMe, setOnlyLikedMe] = useState(false);
+
+  const skillOptions = Array.from(new Set(candidates.flatMap((c) => c.skills.map((s) => s.case_type as string))));
+  const listCandidates = candidates
+    .filter((c) => !maxKm || c.distance_km <= maxKm)
+    .filter((c) => genderFilter === 'any' || c.gender === genderFilter)
+    .filter((c) => !skillFilter || c.skills.some((s) => s.case_type === skillFilter && (s.comfort_level === 'experienced' || s.comfort_level === 'trained')))
+    .filter((c) => !onlyCerts || c.has_certificates)
+    .filter((c) => !onlyLikedMe || c.caregiver_liked)
+    .sort((a, b) =>
+      sortBy === 'distance' ? a.distance_km - b.distance_km
+      : sortBy === 'wage' ? a.expected_wage_min - b.expected_wage_min
+      : sortBy === 'experience' ? b.years_experience - a.years_experience
+      : 0 // 'fit': keep the system order
+    );
+
+  const handleListDecision = (candidate: CandidateCaregiverCard, decision: 'like' | 'pass') => {
+    const { isMatch } = swipeCaregiver(jobId, candidate.caregiver_id, decision);
+    if (decision === 'like' && isMatch) {
+      setMatchCelebration({ show: true, candidate });
+      showToast('จับคู่สำเร็จ!', `คุณและ ${candidate.display_name} กดถูกใจตรงกันแล้ว`, 'match');
+    }
+    setCandidates((prev) => prev.filter((c) => c.caregiver_id !== candidate.caregiver_id));
+  };
+
   // Touch and Mouse Drag Gestures
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!currentCandidate || swipeExit) return;
@@ -172,22 +213,154 @@ function ApplicantsContent() {
                 RPC CANDIDATE_CAREGIVERS • COST-FIRST AI
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-indigo-950">
-                หาผู้ดูแลที่ตรงใจ (Swipe UI)
+                หาผู้ดูแลที่ตรงใจ
               </h1>
               <p className="text-xs sm:text-sm text-stone-600">
-                ปัดซ้ายเพื่อข้าม • ปัดขวาเพื่อถูกใจ คัดเลือกจากคะแนน Fit Score และทักษะที่ตรงกับคุณ
+                {viewMode === 'card'
+                  ? 'ปัดซ้ายเพื่อข้าม ปัดขวาเพื่อถูกใจ'
+                  : 'ดูหลายคนพร้อมกัน เลือกตัวกรองและการเรียงได้'}
               </p>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
+              <div className="flex border-2 border-indigo-950" role="group" aria-label="รูปแบบการแสดงผล">
+                {(['card', 'list'] as const).map((v) => (
+                  <button key={v} type="button" aria-pressed={viewMode === v} onClick={() => changeView(v)}
+                    className={`min-h-[44px] px-3 text-sm font-bold ${viewMode === v ? 'bg-indigo-950 text-white' : 'bg-white text-indigo-950'}`}>
+                    {v === 'card' ? 'การ์ด' : 'รายการ'}
+                  </button>
+                ))}
+              </div>
               <span className="font-mono text-xs px-3 py-1.5 bg-[#FAF9F6] border-2 border-indigo-950 font-bold" suppressHydrationWarning>
                 เหลือ {candidates.length} คน
               </span>
             </div>
           </div>
 
+          {/* List view: everyone at once, with filters */}
+          {viewMode === 'list' && (
+            <div className="space-y-4">
+              <div className="bg-white border-2 border-indigo-950 p-4 riso-shadow space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <label className="text-sm font-bold text-indigo-950 space-y-1">
+                    <span className="block">เรียงตาม</span>
+                    <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                      className="w-full min-h-[44px] px-2 border-2 border-indigo-950 bg-white font-normal">
+                      <option value="fit">เหมาะสมที่สุด</option>
+                      <option value="distance">ใกล้ที่สุด</option>
+                      <option value="wage">ค่าจ้างต่ำสุด</option>
+                      <option value="experience">ประสบการณ์มากสุด</option>
+                    </select>
+                  </label>
+                  <label className="text-sm font-bold text-indigo-950 space-y-1">
+                    <span className="block">ระยะทางไม่เกิน</span>
+                    <select value={maxKm} onChange={(e) => setMaxKm(Number(e.target.value))}
+                      className="w-full min-h-[44px] px-2 border-2 border-indigo-950 bg-white font-normal">
+                      <option value={0}>ไม่จำกัด</option>
+                      <option value={5}>5 กม.</option>
+                      <option value={10}>10 กม.</option>
+                      <option value={20}>20 กม.</option>
+                      <option value={50}>50 กม.</option>
+                    </select>
+                  </label>
+                  <label className="text-sm font-bold text-indigo-950 space-y-1">
+                    <span className="block">เพศผู้ดูแล</span>
+                    <select value={genderFilter} onChange={(e) => setGenderFilter(e.target.value as typeof genderFilter)}
+                      className="w-full min-h-[44px] px-2 border-2 border-indigo-950 bg-white font-normal">
+                      <option value="any">ไม่ระบุ</option>
+                      <option value="female">หญิง</option>
+                      <option value="male">ชาย</option>
+                    </select>
+                  </label>
+                  <label className="text-sm font-bold text-indigo-950 space-y-1">
+                    <span className="block">ทักษะที่ต้องมี</span>
+                    <select value={skillFilter} onChange={(e) => setSkillFilter(e.target.value)}
+                      className="w-full min-h-[44px] px-2 border-2 border-indigo-950 bg-white font-normal">
+                      <option value="">ทั้งหมด</option>
+                      {skillOptions.map((c) => (
+                        <option key={c} value={c}>{CASE_TYPES_V3[c as keyof typeof CASE_TYPES_V3]?.short_label_th || c}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { on: onlyCerts, set: setOnlyCerts, label: 'มีใบรับรอง' },
+                    { on: onlyLikedMe, set: setOnlyLikedMe, label: 'สนใจงานฉันแล้ว' },
+                  ].map((t) => (
+                    <button key={t.label} type="button" aria-pressed={t.on} onClick={() => t.set(!t.on)}
+                      className={`min-h-[40px] px-3 text-sm font-bold border-2 border-indigo-950 ${t.on ? 'bg-[#D946EF] text-white' : 'bg-white text-indigo-950'}`}>
+                      {t.on ? '✓ ' : ''}{t.label}
+                    </button>
+                  ))}
+                  <span className="ml-auto self-center text-sm text-stone-600">พบ {listCandidates.length} คน</span>
+                </div>
+              </div>
+
+              {listCandidates.length === 0 ? (
+                <div className="bg-white border-2 border-indigo-950 p-8 text-center text-sm text-stone-600">
+                  ไม่พบผู้ดูแลตามเงื่อนไข ลองลดตัวกรองดูนะคะ
+                </div>
+              ) : (
+                <ul className="space-y-3">
+                  {listCandidates.map((c) => (
+                    <li key={c.caregiver_id} className="bg-white border-2 border-indigo-950 p-4 riso-shadow-sm">
+                      <div className="flex gap-3">
+                        {c.avatar_url ? (
+                          <img src={c.avatar_url} alt={c.display_name} className="w-16 h-16 object-cover border-2 border-indigo-950 shrink-0" />
+                        ) : (
+                          <div className="w-16 h-16 bg-indigo-950 text-white font-mono font-black text-2xl flex items-center justify-center border-2 border-indigo-950 shrink-0">
+                            {getNameInitial(c.display_name, 'ผ')}
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-lg font-black text-indigo-950">{c.display_name}</h3>
+                            {c.caregiver_liked && (
+                              <span className="text-xs font-bold px-1.5 py-0.5 bg-pink-100 border border-[#D946EF] text-pink-950">สนใจงานคุณแล้ว</span>
+                            )}
+                            <span className="ml-auto font-mono font-black text-[#D946EF]">{c.fit_score}%</span>
+                          </div>
+                          <p className="text-sm text-stone-700">
+                            {c.distance_km.toFixed(1)} กม. | ประสบการณ์ {c.years_experience} ปี | ฿{c.expected_wage_min.toLocaleString()}–{c.expected_wage_max.toLocaleString()} / {WAGE_UNIT_TH[c.wage_unit] || c.wage_unit}
+                            {c.has_certificates ? ' | มีใบรับรอง' : ''}
+                          </p>
+                          {c.matched_cases.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {c.matched_cases.slice(0, 5).map((k) => (
+                                <span key={k} className="text-xs px-1.5 py-0.5 bg-emerald-50 border border-emerald-700 text-emerald-950">
+                                  ✓ {CASE_TYPES_V3[k]?.short_label_th || k}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {c.ai_summary && <p className="text-sm text-stone-800 line-clamp-2">{c.ai_summary}</p>}
+                        </div>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2 justify-end">
+                        <button type="button" onClick={() => handleToggleFavorite(c.caregiver_id)} aria-pressed={c.is_favorite}
+                          className="min-h-[44px] px-3 text-sm font-bold border-2 border-indigo-950 bg-white flex items-center gap-1">
+                          <StarIcon className={`w-4 h-4 ${c.is_favorite ? 'text-amber-500' : 'text-stone-400'}`} />
+                          {c.is_favorite ? 'บันทึกแล้ว' : 'บันทึก'}
+                        </button>
+                        <button type="button" onClick={() => handleListDecision(c, 'pass')}
+                          className="min-h-[44px] px-4 text-sm font-bold border-2 border-indigo-950 bg-white flex items-center gap-1">
+                          <CloseIcon className="w-4 h-4" /> ข้าม
+                        </button>
+                        <button type="button" onClick={() => handleListDecision(c, 'like')}
+                          className="min-h-[44px] px-4 text-sm font-black border-2 border-indigo-950 bg-[#D946EF] text-white riso-shadow-sm flex items-center gap-1">
+                          <HeartIcon className="w-4 h-4" /> สนใจ
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
           {/* Swipe Container Stack */}
-          {currentCandidate ? (
+          {viewMode === 'card' && (currentCandidate ? (
             <div className="relative w-full min-h-[640px]">
               {/* Background Card Preview (Next Candidate) */}
               {nextCandidate && (
@@ -541,7 +714,7 @@ function ApplicantsContent() {
                 </Link>
               </div>
             </div>
-          )}
+          ))}
 
           {/* Mutual Match Celebration Modal */}
           {matchCelebration.show && matchCelebration.candidate && (

@@ -10,6 +10,7 @@ import React, { useEffect, useState } from 'react';
 import Topbar from '@/components/Topbar';
 import Footer from '@/components/Footer';
 import { adminAiStats, adminEvalStats, AiStats, EvalStats, QuestionStat } from '@/services/live';
+import { CASE_TYPES_V3 } from '@/types/database';
 
 const TARGET = 4; // Objective 1 target: mean rating >= 4 / 5
 
@@ -33,6 +34,17 @@ const STEP_TH: Record<string, string> = {
   mutual_match: 'ได้คู่ที่ตรงกัน (mutual match)',
 };
 const ROLE_TH: Record<string, string> = { caregiver: 'ผู้ดูแล', family: 'ครอบครัว' };
+
+const RANK_METHOD_TH: Record<string, string> = {
+  system: 'ระบบของเรา (กฎ)',
+  distance: 'Baseline: ตามระยะทาง',
+  random: 'Baseline: สุ่ม',
+};
+const REASON_TH: Record<string, string> = { distance: 'บ้านใกล้', wage: 'ค่าจ้าง', experience: 'ประสบการณ์/ใบรับรอง', profile: 'ถูกใจโปรไฟล์' };
+const reasonTh = (r: string) =>
+  r.startsWith('tag:')
+    ? CASE_TYPES_V3[r.slice(4) as keyof typeof CASE_TYPES_V3]?.short_label_th || r.slice(4)
+    : REASON_TH[r] || r;
 
 const num = (x: number | null | undefined) => (x == null ? '-' : x.toLocaleString());
 const pct = (x: number | null | undefined) => (x == null ? '-' : `${Math.round(x * 100)}%`);
@@ -332,6 +344,39 @@ export default function AdminPage() {
                       </tbody>
                     </table>
                   </div>
+                </section>
+
+                <section className={`${card} space-y-3`}>
+                  <div>
+                    <h2 className="text-lg font-black">การจับคู่เทียบกับอันดับที่ครอบครัวจัดเอง</h2>
+                    <p className="text-xs text-stone-500">
+                      เฉลย = อันดับที่ครอบครัวจัดหลัง mutual match (สูงสุด 4 คน), NDCG ใกล้ 1 = เรียงตรงกับครอบครัว, Top-1 = คนอันดับ 1 ตรงกัน
+                    </p>
+                  </div>
+                  <p className="text-sm">จำนวนครั้งที่ครอบครัวจัดอันดับ: <b>{num(ev.ranking?.rankings ?? 0)}</b></p>
+                  <div className="overflow-x-auto -mx-2">
+                    <table className="min-w-full">
+                      <thead><tr>{['วิธีเรียง', 'จำนวน', 'NDCG', 'Top-1 ตรงกัน'].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+                      <tbody>
+                        {(ev.ranking?.methods || []).map((m) => (
+                          <tr key={m.method} className={m.method === 'system' ? 'bg-purple-50' : ''}>
+                            <td className={`${td} font-bold`}>{RANK_METHOD_TH[m.method] || m.method}</td>
+                            <td className={td}>{num(m.n)}</td>
+                            <td className={td}>{m.ndcg == null ? '-' : m.ndcg.toFixed(3)}</td>
+                            <td className={td}>{pct(m.top1_hit)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {(ev.ranking?.top_reasons || []).length > 0 && (
+                    <div className="flex flex-wrap gap-2 text-sm">
+                      <span className="font-bold">เหตุผลที่เลือกอันดับ 1:</span>
+                      {ev.ranking!.top_reasons.map((r) => (
+                        <span key={r.reason} className="px-2 py-0.5 border border-indigo-950">{reasonTh(r.reason)} ({r.count})</span>
+                      ))}
+                    </div>
+                  )}
                 </section>
 
                 <section className={`${card} space-y-3`}>

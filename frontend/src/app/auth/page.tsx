@@ -271,7 +271,7 @@ function AuthContent() {
                     className="min-h-[44px] p-2 bg-white border border-indigo-950 hover:bg-stone-50 text-left font-bold riso-shadow-sm flex flex-col justify-center riso-btn-active"
                   >
                     <span className="text-indigo-950">👩‍⚕️ คุณวิมล (ผู้ดูแล)</span>
-                    <span className="text-xs text-stone-500 font-normal">ดูฟีดงาน / Swipe UI</span>
+                    <span className="text-xs text-stone-500 font-normal">ดูงานที่เหมาะกับคุณ</span>
                   </button>
                   <button
                     type="button"
@@ -296,7 +296,7 @@ function AuthContent() {
               <form onSubmit={handleSignIn} autoComplete="off" className="space-y-4">
                 <div>
                   <label className="text-xs font-bold text-indigo-950 mb-1 block">
-                    อีเมล (Email) <span className="text-rose-600">*</span>
+                    อีเมล <span className="text-rose-600">*</span>
                   </label>
                   <input
                     type="email"
@@ -317,7 +317,7 @@ function AuthContent() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-bold text-indigo-950 block">
-                      รหัสผ่าน (Password) <span className="text-rose-600">*</span>
+                      รหัสผ่าน <span className="text-rose-600">*</span>
                     </label>
                     <button
                       type="button"
@@ -378,7 +378,7 @@ function AuthContent() {
               {/* Header */}
               <div className="text-center space-y-1 border-b-2 border-indigo-950 pb-5">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D946EF] px-2 py-0.5 bg-[#FAF9F6] border border-indigo-950">
-                  SUPABASE AUTH V3 • TRIGGER HANDLE_NEW_USER
+                  สร้างบัญชีใหม่
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-black text-indigo-950">
                   สร้างบัญชีผู้ใช้งาน
@@ -444,7 +444,7 @@ function AuthContent() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
                     <label className="text-xs font-bold text-indigo-950 mb-1 block">
-                      ชื่อที่ใช้แสดงบนระบบ (Display Name) <span className="text-rose-600">*</span>
+                      ชื่อที่แสดง <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="text"
@@ -478,7 +478,7 @@ function AuthContent() {
                 <div>
                   <label className="text-xs font-bold text-indigo-950 mb-1 flex items-center justify-between">
                     <span>
-                      เบอร์โทรศัพท์ติดต่อ (Phone) <span className="text-rose-600">*</span>
+                      เบอร์โทรศัพท์ <span className="text-rose-600">*</span>
                     </span>
                     <span className="text-sm font-mono text-stone-500">
                       {phone.length}/10 หลัก
@@ -521,7 +521,7 @@ function AuthContent() {
 
                 <div>
                   <label className="text-xs font-bold text-indigo-950 mb-1 block">
-                    อีเมล (Email) <span className="text-rose-600">*</span>
+                    อีเมล <span className="text-rose-600">*</span>
                   </label>
                   <input
                     type="email"
@@ -541,7 +541,7 @@ function AuthContent() {
 
                 <div>
                   <label className="text-xs font-bold text-indigo-950 mb-1 block">
-                    รหัสผ่าน (Password) <span className="text-rose-600">*</span>
+                    รหัสผ่าน <span className="text-rose-600">*</span>
                   </label>
                   <input
                     type="password"
@@ -597,7 +597,7 @@ function AuthContent() {
             <div className="bg-white border-4 border-indigo-950 max-w-md w-full p-6 riso-shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between border-b-2 border-indigo-950 pb-3">
                 <h3 className="text-lg font-black text-indigo-950">
-                  รีเซ็ตรหัสผ่าน (Reset Password)
+                  ตั้งรหัสผ่านใหม่
                 </h3>
                 <button
                   type="button"
@@ -622,7 +622,7 @@ function AuthContent() {
                   </p>
                   <div>
                     <label className="text-xs font-bold text-indigo-950 mb-1 block">
-                      อีเมล (Email) <span className="text-rose-600">*</span>
+                      อีเมล <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="email"

@@ -61,7 +61,7 @@ export default function RegisterRoleSelectionPage() {
           {/* Header */}
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D946EF]">
-              WORKFLOW ARCHITECTURE
+              เริ่มต้นใช้งาน
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-indigo-950">
               สองฝั่ง หนึ่งแพลตฟอร์ม ออกแบบเพื่อคนไทย
@@ -78,7 +78,7 @@ export default function RegisterRoleSelectionPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b-2 border-indigo-950 pb-3">
                   <span className="text-xs font-mono font-bold px-2.5 py-1 bg-[#D946EF] text-white">
-                    SIDE A : CAREGIVERS
+                    สำหรับผู้ดูแล
                   </span>
                   <span className="text-xs font-mono text-stone-500">ตอบ 5 ขั้นตอน</span>
                 </div>
@@ -120,7 +120,7 @@ export default function RegisterRoleSelectionPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b-2 border-indigo-950 pb-3">
                   <span className="text-xs font-mono font-bold px-2.5 py-1 bg-indigo-950 text-white">
-                    SIDE B : FAMILIES
+                    สำหรับครอบครัว
                   </span>
                   <span className="text-xs font-mono text-stone-500">พิมพ์ภาษาพูด</span>
                 </div>
@@ -138,7 +138,7 @@ export default function RegisterRoleSelectionPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-5 h-5 rounded-full bg-stone-100 border border-indigo-950 flex items-center justify-center font-bold">2</span>
-                    <span>จัดอันดับด้วย Fit Score 99 คะแนน พร้อมสรุปเหตุผลเข้าใจง่าย</span>
+                    <span>เรียงผู้ดูแลที่เหมาะที่สุดให้ก่อน พร้อมสรุปเหตุผลเข้าใจง่าย</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-5 h-5 rounded-full bg-stone-100 border border-indigo-950 flex items-center justify-center font-bold">3</span>

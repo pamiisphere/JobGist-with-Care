@@ -210,7 +210,7 @@ function ApplicantsContent() {
           <div className="bg-white border-2 border-indigo-950 p-6 riso-shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D946EF] block">
-                RPC CANDIDATE_CAREGIVERS • COST-FIRST AI
+                ผู้ดูแลที่แนะนำสำหรับคุณ
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-indigo-950">
                 หาผู้ดูแลที่ตรงใจ
@@ -375,7 +375,7 @@ function ApplicantsContent() {
                             ผู้ดูแลท่านนี้เคยกดสนใจงานคุณแล้ว! ปัดขวาเพื่อ Match ทันที
                           </span>
                           <span className="font-mono text-xs bg-[#D946EF] text-white px-1.5 py-0.5">
-                            MUTUAL READY
+                            พร้อมจับคู่
                           </span>
                         </div>
                       )}
@@ -423,7 +423,7 @@ function ApplicantsContent() {
 
                         {/* Fit Score Badge */}
                         <div className="bg-[#FAF9F6] border-2 border-indigo-950 px-3 py-1 text-center shrink-0">
-                          <span className="text-xs font-mono text-stone-500 block uppercase leading-tight">AI Fit Score</span>
+                          <span className="text-xs font-mono text-stone-500 block uppercase leading-tight">ความเหมาะสม</span>
                           <span className="text-lg sm:text-xl font-mono font-black text-[#D946EF] block leading-none">
                             {nextCandidate.fit_score}%
                           </span>
@@ -474,7 +474,7 @@ function ApplicantsContent() {
                     style={{ opacity: Math.min(1, (dragOffset.x - 35) / 75) }}
                     className="absolute top-8 left-8 z-30 border-4 border-[#D946EF] text-[#D946EF] font-black text-2xl sm:text-3xl px-4 py-1.5 rotate-[-15deg] uppercase tracking-wider bg-white/90 riso-shadow pointer-events-none"
                   >
-                    LIKE สนใจ ❤️
+                    สนใจ ❤️
                   </div>
                 )}
                 {dragOffset.x < -35 && (
@@ -482,7 +482,7 @@ function ApplicantsContent() {
                     style={{ opacity: Math.min(1, (-dragOffset.x - 35) / 75) }}
                     className="absolute top-8 right-8 z-30 border-4 border-stone-700 text-stone-700 font-black text-2xl sm:text-3xl px-4 py-1.5 rotate-[15deg] uppercase tracking-wider bg-white/90 riso-shadow pointer-events-none"
                   >
-                    PASS ข้าม ✕
+                    ข้าม ✕
                   </div>
                 )}
 
@@ -495,7 +495,7 @@ function ApplicantsContent() {
                         ผู้ดูแลท่านนี้เคยกดสนใจงานคุณแล้ว! ปัดขวาเพื่อ Match ทันที
                       </span>
                       <span className="font-mono text-xs bg-[#D946EF] text-white px-1.5 py-0.5">
-                        MUTUAL READY
+                        พร้อมจับคู่
                       </span>
                     </div>
                   )}
@@ -561,7 +561,7 @@ function ApplicantsContent() {
                     <div className="flex flex-wrap sm:flex-nowrap sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 w-full sm:w-auto">
                       <div className="flex sm:flex-col items-center sm:items-end gap-2">
                         <div className="bg-[#FAF9F6] border-2 border-indigo-950 px-3 py-1 text-center sm:text-right">
-                          <span className="text-xs font-mono font-bold text-stone-600 block uppercase leading-tight">AI Fit Score</span>
+                          <span className="text-xs font-mono font-bold text-stone-600 block uppercase leading-tight">ความเหมาะสม</span>
                           <span className="text-lg sm:text-xl font-mono font-black text-[#D946EF] block leading-none">
                             {currentCandidate.fit_score}%
                           </span>
@@ -605,7 +605,7 @@ function ApplicantsContent() {
                   {/* AI Fit Analysis & Narrative */}
                   <div className="space-y-1.5">
                     <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-950 block">
-                      บทวิเคราะห์ความเหมาะสม (AI FIT ANALYSIS):
+                      ทำไมคนนี้เหมาะกับงาน
                     </span>
                     <p className="text-xs sm:text-sm text-stone-800 leading-relaxed bg-[#FAF9F6] border border-indigo-950 p-3.5">
                       {currentCandidate.ai_summary}
@@ -654,7 +654,7 @@ function ApplicantsContent() {
                 {/* Bottom Actions & Circle Buttons (Corner Left & Right) */}
                 <div className="pt-3">
                   <div className="flex items-center justify-center text-sm font-mono text-stone-500 border-t border-stone-200 py-2">
-                    <span>👈 ปัดซ้ายข้าม (Pass) | ปัดขวาถูกใจ (Like) 👉</span>
+                    <span>👈 ปัดซ้ายเพื่อข้าม   ปัดขวาเพื่อสนใจ 👉</span>
                   </div>
 
                   <div className="flex items-center justify-between border-t-2 border-indigo-950 pt-3 px-2">
@@ -726,7 +726,7 @@ function ApplicantsContent() {
 
                 <div className="space-y-2">
                   <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D946EF]">
-                    IT&apos;S A MATCH!
+                    จับคู่สำเร็จ!
                   </span>
                   <h3 className="text-2xl font-black text-indigo-950">จับคู่สำเร็จแล้ว!</h3>
                   <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
@@ -740,7 +740,7 @@ function ApplicantsContent() {
                     href="/matches"
                     className="min-h-[48px] px-6 py-3 bg-indigo-950 text-white font-black text-sm border-2 border-indigo-950 riso-shadow hover:bg-[#2E1065] flex items-center justify-center gap-2"
                   >
-                    <span>เปิดดูข้อมูลติดต่อทันที (Matches Center)</span>
+                    <span>เปิดดูข้อมูลติดต่อ</span>
                     <ChevronRightIcon className="w-4 h-4 text-[#D946EF]" />
                   </Link>
 

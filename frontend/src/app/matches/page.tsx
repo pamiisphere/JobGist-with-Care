@@ -314,7 +314,7 @@ function MatchesContent() {
         <div className="bg-white border-2 border-indigo-950 p-6 riso-shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D946EF] block">
-              MATCH CENTER • RPC GET_MATCH_CONTACT(P_MATCH_ID)
+              ศูนย์การจับคู่
             </span>
             <h1 className="text-2xl sm:text-3xl font-black text-indigo-950">
               การจับคู่และข้อมูลติดต่อ
@@ -333,7 +333,7 @@ function MatchesContent() {
               การแจ้งเตือนล่าสุด ({notifications.filter((n) => !n.read_at).length} ข้อความใหม่)
             </span>
             <span className="text-sm font-mono text-stone-500">
-              LINE Notification Sync: Active
+              
             </span>
           </div>
 
@@ -395,7 +395,7 @@ function MatchesContent() {
             <div className="flex items-center gap-2">
               <SparklesIcon className="w-5 h-5 text-[#D946EF]" />
               <h2 className="text-base sm:text-lg font-black text-indigo-950">
-                คู่ที่ตอบรับตรงกันแล้ว (Mutual Matches)
+                คู่ที่สนใจตรงกันแล้ว
               </h2>
               <span className="text-xs font-mono bg-[#D946EF] text-white px-2 py-0.5 rounded-full ml-1">
                 {mutualMatches.length}
@@ -540,7 +540,7 @@ function MatchesContent() {
 
                         <div className="flex flex-col items-end gap-1">
                           <span className="px-2 py-0.5 bg-pink-100 text-[#D946EF] border border-[#D946EF] font-mono text-xs font-bold">
-                            MATCHED ✓
+                            จับคู่แล้ว ✓
                           </span>
                           {fit_score !== undefined && (
                             <span className="text-xs font-mono font-bold text-stone-500 bg-stone-100 px-1.5 py-0.5 border border-stone-300">
@@ -565,7 +565,7 @@ function MatchesContent() {
                       {isRevealed && contactInfo ? (
                         <div className="bg-emerald-50 border-2 border-emerald-900 p-3.5 space-y-2 animate-in fade-in">
                           <span className="text-xs font-mono font-bold text-emerald-900 block uppercase">
-                            ✓ ข้อมูลติดต่อสำหรับเริ่มงาน (Revealed via RPC):
+                            ✓ ข้อมูลติดต่อ
                           </span>
                           <div className="space-y-1 text-sm">
                             <div className="flex items-center justify-between">
@@ -606,7 +606,7 @@ function MatchesContent() {
                         className="w-full min-h-[44px] px-4 py-2.5 bg-[#D946EF] text-white font-black text-xs border-2 border-indigo-950 riso-shadow-sm hover:bg-[#c026d3] flex items-center justify-center gap-2 riso-btn-active"
                       >
                         <PhoneIcon className="w-4 h-4" />
-                        <span>เปิดดูข้อมูลติดต่อ (View Contact Info)</span>
+                        <span>เปิดดูข้อมูลติดต่อ</span>
                       </button>
                     ) : (
                       <a
@@ -704,7 +704,7 @@ function MatchesContent() {
                       }
                       className="px-3 py-2 bg-white hover:bg-stone-50 text-indigo-950 font-bold text-xs border border-indigo-950 riso-shadow-sm riso-btn-active text-center"
                     >
-                      ดูใน Swipe UI
+                      ดูรายละเอียด
                     </Link>
                   </div>
                 </div>
@@ -1362,7 +1362,7 @@ function MatchesContent() {
               <div className="p-4 sm:p-6 border-b-2 border-indigo-950 flex items-center justify-between bg-[#FAF9F6]">
                 <div className="space-y-0.5">
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D946EF] block">
-                    MUTUAL MATCHES COMPARISON MATRIX
+                    เปรียบเทียบก่อนตัดสินใจ
                   </span>
                   <h3 className="text-lg sm:text-xl font-black text-indigo-950 flex items-center gap-2">
                     <SparklesIcon className="w-5 h-5 text-[#D946EF]" />

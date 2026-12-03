@@ -136,7 +136,7 @@ export default function FamilyProfilePage() {
               </span>
               <div className="flex flex-wrap items-center gap-x-2">
                 <span className="text-sm font-mono font-bold uppercase tracking-wider text-indigo-950">
-                  AI FAMILY PROFILE
+                  ประกาศงานของคุณ
                 </span>
                 <span className="text-sm text-stone-500 hidden sm:inline">•</span>
                 <p className="text-sm text-stone-600">
@@ -206,7 +206,7 @@ export default function FamilyProfilePage() {
                   </div>
 
                   <p className="text-xs sm:text-sm font-bold text-stone-700">
-                    {genderText} • {jobPost.work_arrangement === 'live_in' ? 'พักอยู่ประจำ (Live-in)' : 'ไป-กลับ (Daily)'}
+                    {genderText} • {jobPost.work_arrangement === 'live_in' ? 'พักอยู่ประจำ' : 'ไป-กลับ'}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-stone-600 pt-0.5">
@@ -241,11 +241,11 @@ export default function FamilyProfilePage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-indigo-950">
-                    อาการผู้ป่วยและรายละเอียดงาน (PATIENT & JOB DESCRIPTION)
+                    อาการผู้ป่วยและรายละเอียดงาน
                   </span>
                   {hasEdited && (
                     <span className="px-1.5 py-0.2 text-xs bg-amber-100 text-amber-900 border border-amber-900 font-mono">
-                      แก้ไขแล้ว (Edited)
+                      แก้ไขแล้ว
                     </span>
                   )}
                 </div>
@@ -299,7 +299,7 @@ export default function FamilyProfilePage() {
             {/* Case Needs (ทักษะและหัตถการที่ผู้ป่วยต้องการ) */}
             <div className="space-y-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-950 block">
-                ทักษะการดูแลที่ต้องการ (REQUIRED CARE SKILLS)
+                ทักษะการดูแลที่ต้องการ
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {caseNeeds.map((need) => {
@@ -424,14 +424,14 @@ export default function FamilyProfilePage() {
                     className="flex-1 sm:flex-initial min-h-[48px] px-6 py-2.5 bg-[#D946EF] text-white border-2 border-indigo-950 font-black text-xs sm:text-sm hover:bg-[#c026d3] riso-shadow-lg flex items-center justify-center gap-2 riso-btn-active"
                   >
                     <SparklesIcon className="w-4 h-4" />
-                    <span>ยืนยันและเปิดรับสมัคร (Publish)</span>
+                    <span>ยืนยันและเปิดรับสมัคร</span>
                   </button>
                 ) : (
                   <Link
                     href="/family/applicants"
                     className="flex-1 sm:flex-initial min-h-[48px] px-6 py-2.5 bg-indigo-950 text-white border-2 border-indigo-950 font-black text-xs sm:text-sm hover:bg-[#2E1065] riso-shadow-lg flex items-center justify-center gap-2 riso-btn-active"
                   >
-                    <span>ไปดูผู้ดูแลที่เหมาะสม (Applicants)</span>
+                    <span>ไปดูผู้ดูแลที่เหมาะสม</span>
                     <ChevronRightIcon className="w-4 h-4 text-[#D946EF]" />
                   </Link>
                 )}

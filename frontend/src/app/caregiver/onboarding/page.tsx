@@ -427,7 +427,7 @@ export default function CaregiverOnboardingPage() {
               {step === 1 && 'ข้อมูลส่วนตัว & พื้นที่'}
               {step === 2 && 'บทบาท ประสบการณ์ & ค่าจ้าง'}
               {step === 3 && 'ความถนัด 12 เคส & รูปแบบงาน'}
-              {step === 4 && 'แนบรูปใบรับรอง (Certificates)'}
+              {step === 4 && 'แนบรูปใบรับรอง'}
               {step === 5 && 'ทบทวนคำตอบ & สรุปด้วย AI'}
             </span>
           </div>
@@ -467,7 +467,7 @@ export default function CaregiverOnboardingPage() {
                 </p>
               </div>
               <div className="inline-block px-4 py-1.5 bg-[#FAF9F6] border border-indigo-950 font-mono text-xs text-stone-500">
-                FASTAPI ENGINE • LLM PROMPT V3.2
+                AI ช่วยเขียนโปรไฟล์
               </div>
             </div>
           ) : (
@@ -638,7 +638,7 @@ export default function CaregiverOnboardingPage() {
         <div className="bg-[#FAF9F6] border-2 border-indigo-950 p-4 space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-indigo-950">
-              ระยะทางเดินทางสูงสุดที่สะดวก (max_travel_km)
+              ระยะทางเดินทางสูงสุดที่สะดวก
             </label>
             <span className="font-mono text-sm font-black text-[#D946EF] bg-white px-2 py-0.5 border border-indigo-950">
               {maxTravelKm >= 100 ? '100 กม. ขึ้นไป' : `${maxTravelKm} กม.`}
@@ -661,7 +661,7 @@ export default function CaregiverOnboardingPage() {
         {/* Private Exact Address */}
         <div>
           <label className="text-xs font-bold text-indigo-950 mb-1 block">
-            ที่อยู่บ้านหรือซอยพักอาศัย (caregiver_locations - เก็บเป็นความลับ)
+            ที่อยู่บ้านหรือซอยพักอาศัย (เก็บเป็นความลับ)
           </label>
           <input
             type="text"
@@ -767,7 +767,7 @@ export default function CaregiverOnboardingPage() {
           🔒 ข้อกำหนดความปลอดภัยพิกัดบ้าน :
         </span>
         <p className="text-sm leading-relaxed">
-          พิกัดละติจูด/ลองจิจูดของคุณจะถูกจัดเก็บใน <code>job_locations</code> และนำไปใช้คำนวณระยะทางแบบลับเท่านั้น บุคคลอื่นจะไม่สามารถเห็นที่อยู่จริงได้จนกว่าจะเกิดการจับคู่ตรงกัน (Mutual Match)
+          ตำแหน่งของคุณถูกเก็บเป็นความลับ ระบบใช้คำนวณระยะทางเท่านั้น บุคคลอื่นจะไม่สามารถเห็นที่อยู่จริงได้จนกว่าจะเกิดการจับคู่ตรงกัน
         </p>
       </div>
 
@@ -786,7 +786,7 @@ export default function CaregiverOnboardingPage() {
           {/* Roles Multi-select */}
           <div className="space-y-2.5">
             <label className="text-xs font-mono font-bold text-indigo-950 uppercase block">
-              บทบาทของคุณ (care_roles)
+              บทบาทของคุณ
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(Object.keys(CARE_ROLES_META) as CareRole[]).map((r) => {
@@ -857,7 +857,7 @@ export default function CaregiverOnboardingPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-indigo-950">
-                ช่วงค่าจ้างที่คาดหวัง (Expected Wage)
+                ค่าจ้างที่ต้องการ
               </label>
               {/* Unit Selector */}
               <div className="flex border-2 border-indigo-950">
@@ -930,7 +930,7 @@ export default function CaregiverOnboardingPage() {
           {/* Work Arrangement Selector */}
           <div className="space-y-2">
             <label className="text-xs font-mono font-bold text-indigo-950 uppercase block">
-              รูปแบบงานที่รับ (work_arrangements)
+              รูปแบบงานที่รับ
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -941,7 +941,7 @@ export default function CaregiverOnboardingPage() {
                   : 'bg-white text-indigo-950 riso-shadow-sm hover:bg-stone-50'
                   }`}
               >
-                ไป-กลับ (Daily Shift)
+                ไป-กลับ
               </button>
               <button
                 type="button"
@@ -951,7 +951,7 @@ export default function CaregiverOnboardingPage() {
                   : 'bg-white text-indigo-950 riso-shadow-sm hover:bg-stone-50'
                   }`}
               >
-                อยู่ประจำ (Live-in)
+                อยู่ประจำ
               </button>
             </div>
           </div>
@@ -1018,7 +1018,7 @@ export default function CaregiverOnboardingPage() {
         <div className="space-y-6">
           <div className="border-b-2 border-indigo-950 pb-3">
             <h2 className="text-xl sm:text-2xl font-black text-indigo-950">
-              ขั้นที่ 4: แนบรูปใบรับรอง (Certificates)
+              ขั้นที่ 4: แนบรูปใบรับรอง
             </h2>
             <p className="text-xs sm:text-sm text-stone-600">
               แนบรูปใบประกาศนียบัตร NA / PN หรือใบผ่านการอบรมดูแลผู้สูงอายุ (สูงสุด 3 รูป)
@@ -1232,7 +1232,7 @@ export default function CaregiverOnboardingPage() {
             <div className="bg-[#FAF9F6] border-2 border-indigo-950 p-4 riso-shadow-sm flex items-start justify-between">
               <div>
                 <span className="font-mono text-xs font-bold text-[#D946EF] block">
-                  ใบรับรอง (Certificates)
+                  ใบรับรอง
                 </span>
                 <p className="font-bold text-indigo-950">
                   {certificates.length > 0
@@ -1257,7 +1257,7 @@ export default function CaregiverOnboardingPage() {
             className="w-full min-h-[56px] px-6 py-3.5 bg-[#D946EF] text-white font-black text-base border-2 border-indigo-950 riso-shadow-lg hover:bg-[#c026d3] riso-btn-active flex items-center justify-center gap-2"
           >
             <SparklesIcon className="w-5 h-5" />
-            <span>สร้างโปรไฟล์ด้วย AI (Generate Profile)</span>
+            <span>ให้ AI ช่วยเขียนโปรไฟล์</span>
             <ChevronRightIcon className="w-5 h-5" />
           </button>
         </div>

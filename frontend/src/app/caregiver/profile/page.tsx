@@ -141,7 +141,7 @@ export default function CaregiverProfilePage() {
             </span>
             <div className="flex flex-wrap items-center gap-x-2">
               <span className="text-sm font-mono font-bold uppercase tracking-wider text-indigo-950">
-                AI WORKER PROFILE
+                โปรไฟล์ของคุณ
               </span>
               <span className="text-sm text-stone-500 hidden sm:inline">•</span>
               <p className="text-sm text-stone-600">
@@ -240,11 +240,11 @@ export default function CaregiverProfilePage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-indigo-950">
-                  เกี่ยวกับฉัน (AI NARRATIVE)
+                  เกี่ยวกับฉัน
                 </span>
                 {hasEdited && (
                   <span className="px-1.5 py-0.2 text-xs bg-amber-100 text-amber-900 border border-amber-900 font-mono">
-                    แก้ไขแล้ว (Edited)
+                    แก้ไขแล้ว
                   </span>
                 )}
               </div>
@@ -299,7 +299,7 @@ export default function CaregiverProfilePage() {
           {aiProfile?.key_strengths && (
             <div className="space-y-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-950 block">
-                จุดเด่นความเชี่ยวชาญ (Key Strengths)
+                จุดเด่น
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {aiProfile.key_strengths.map((str, idx) => (
@@ -349,7 +349,7 @@ export default function CaregiverProfilePage() {
           {/* Certificates Gallery (Signed URLs) */}
           <div className="space-y-2.5">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-950 block">
-              เอกสารและใบรับรอง (Certificates via Signed URLs)
+              เอกสารและใบรับรอง
             </span>
             {certificates.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -444,14 +444,14 @@ export default function CaregiverProfilePage() {
                   className="flex-1 sm:flex-initial min-h-[48px] px-6 py-2.5 bg-[#D946EF] text-white border-2 border-indigo-950 font-black text-xs sm:text-sm hover:bg-[#c026d3] riso-shadow-lg flex items-center justify-center gap-2 riso-btn-active"
                 >
                   <SparklesIcon className="w-4 h-4" />
-                  <span>ยืนยันและเผยแพร่โปรไฟล์ (Publish)</span>
+                  <span>ยืนยันและเผยแพร่โปรไฟล์</span>
                 </button>
               ) : (
                 <Link
                   href="/caregiver/jobs"
                   className="flex-1 sm:flex-initial min-h-[48px] px-6 py-2.5 bg-indigo-950 text-white border-2 border-indigo-950 font-black text-xs sm:text-sm hover:bg-[#2E1065] riso-shadow-lg flex items-center justify-center gap-2 riso-btn-active"
                 >
-                  <span>ไปดูฟีดงานสำหรับคุณ (Swipe UI)</span>
+                  <span>ไปดูงานที่เหมาะกับคุณ</span>
                   <ChevronRightIcon className="w-4 h-4 text-[#D946EF]" />
                 </Link>
               )}

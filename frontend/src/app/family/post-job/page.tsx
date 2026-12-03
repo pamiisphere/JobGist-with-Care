@@ -310,7 +310,7 @@ export default function FamilyPostJobPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-indigo-950 pb-5 gap-3">
             <div>
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D946EF] block">
-                FAMILY JOB CREATION • DEBOUNCED NLP EXTRACTOR
+                ลงประกาศหาผู้ดูแล
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-indigo-950">
                 โพสต์ประกาศหาผู้ดูแล
@@ -434,7 +434,7 @@ export default function FamilyPostJobPage() {
             {/* Work Arrangement */}
             <div>
               <label className="text-xs font-bold text-indigo-950 mb-1 block">
-                รูปแบบการทำงาน (work_arrangement)
+                รูปแบบการทำงาน
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -446,7 +446,7 @@ export default function FamilyPostJobPage() {
                       : 'bg-white text-indigo-950 hover:bg-stone-50'
                   }`}
                 >
-                  อยู่ประจำ (Live-in)
+                  อยู่ประจำ
                 </button>
                 <button
                   type="button"
@@ -457,7 +457,7 @@ export default function FamilyPostJobPage() {
                       : 'bg-white text-indigo-950 hover:bg-stone-50'
                   }`}
                 >
-                  ไป-กลับ (Daily)
+                  ไป-กลับ
                 </button>
               </div>
             </div>
@@ -536,7 +536,7 @@ export default function FamilyPostJobPage() {
             <div className="flex items-center gap-2">
               <ShieldCheckIcon className="w-4 h-4 text-indigo-950" />
               <label className="text-xs font-bold text-indigo-950">
-                ที่อยู่และซอยบ้านอย่างละเอียด (job_post_locations - ข้อมูลส่วนบุคคล)
+                ที่อยู่และซอยบ้านอย่างละเอียด (ข้อมูลส่วนตัว)
               </label>
             </div>
             <input
@@ -547,7 +547,7 @@ export default function FamilyPostJobPage() {
               className="w-full min-h-[44px] px-3.5 text-sm bg-white border-2 border-indigo-950 focus:outline-none"
             />
             <p className="text-sm text-stone-500 font-mono">
-              🔒 RLS Policy: ข้อมูลที่อยู่นี้จะไม่มีผู้ดูแลคนใดมองเห็น ระบบใช้พิกัดเพื่อคำนวณระยะทาง (distance_km) เท่านั้น
+              🔒 ผู้ดูแลจะไม่เห็นที่อยู่นี้ ระบบใช้คำนวณระยะทางเท่านั้น
             </p>
           </div>
 

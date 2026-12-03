@@ -84,7 +84,7 @@ export default function LandingPage() {
                 {/* Preview Switcher (Static Badges) */}
                 <div className="flex border border-indigo-950">
                   <div className="px-3 py-1 text-xs font-mono font-bold bg-indigo-950 text-white">
-                    AI Fit Score
+                    ความเหมาะสม
                   </div>
                   <div className="px-3 py-1 text-xs font-mono font-bold bg-white text-indigo-950">
                     โปรไฟล์ตัวอย่าง
@@ -92,12 +92,12 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* 92% AI Fit Score Simulation */}
+              {/* 92% ความเหมาะสม Simulation */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between bg-[#FAF9F6] border-2 border-indigo-950 p-4 riso-shadow-sm">
                   <div>
                     <span className="text-xs font-mono font-bold text-stone-600 uppercase block">
-                      คะแนนความเหมาะสม (AI Fit)
+                      คะแนนความเหมาะสม
                     </span>
                     <h3 className="font-extrabold text-xl text-indigo-950">คุณวิมล ชัยชนะ (PN)</h3>
                     <p className="text-xs text-stone-600 font-mono">งานดูแลผู้ป่วยสโตรกติดเตียง • ลาดพร้าว (4.2 กม.)</p>
@@ -105,7 +105,7 @@ export default function LandingPage() {
 
                   <div className="flex flex-col items-center justify-center w-20 h-20 bg-[#D946EF] border-2 border-indigo-950 text-white font-mono shrink-0 riso-shadow-sm">
                     <span className="text-2xl font-black leading-none">92%</span>
-                    <span className="text-xs font-bold tracking-tighter uppercase mt-0.5">FIT SCORE</span>
+                    <span className="text-xs font-bold tracking-tighter uppercase mt-0.5">ความเหมาะสม</span>
                   </div>
                 </div>
 
@@ -143,7 +143,7 @@ export default function LandingPage() {
                 <div
                   className="block text-center w-full min-h-[44px] py-2.5 font-bold text-xs bg-white text-indigo-950 border-2 border-indigo-950 riso-shadow-sm"
                 >
-                  ทดลองเปิดหน้าผู้สมัครทั้งหมด (Family Feed) →
+                  ลองดูหน้าผู้สมัคร →
                 </div>
               </div>
             </div>
@@ -156,7 +156,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto w-full space-y-10">
           <div className="text-center space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-white/90">
-              STEP-BY-STEP PROCESS
+              ขั้นตอนการใช้งาน
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-white">ใช้งานอย่างไร ให้เริ่มงานได้ไวและปลอดภัย</h2>
           </div>

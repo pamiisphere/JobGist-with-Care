@@ -36,8 +36,8 @@ export default function Footer() {
             แปลงความต้องการด้วย AI ภาษาไทย และคุ้มครองความเป็นส่วนตัวตามมาตรฐาน PDPA
           </p>
           <div className="text-xs font-mono text-stone-600 bg-white border border-indigo-950 p-2.5 riso-shadow-sm">
-            <span className="font-bold text-[#D946EF] block mb-1">🔒 PDPA Data Isolation:</span>
-            พิกัดบ้านและเบอร์โทรศัพท์ถูกเข้ารหัสซ่อนไว้ เจ้าของเห็นคนเดียว และจะเปิดเผยเฉพาะเมื่อทั้งสองฝ่ายกดถูกใจตรงกัน (Mutual Match) เท่านั้น
+            <span className="font-bold text-[#D946EF] block mb-1">🔒 ความเป็นส่วนตัว:</span>
+            พิกัดบ้านและเบอร์โทรศัพท์ถูกเข้ารหัสซ่อนไว้ เจ้าของเห็นคนเดียว และจะเปิดเผยเฉพาะเมื่อทั้งสองฝ่ายกดถูกใจตรงกัน เท่านั้น
           </div>
         </div>
 
@@ -59,7 +59,7 @@ export default function Footer() {
             </li>
             <li>
               <Link href="/caregiver/jobs" className="hover:text-[#D946EF] underline underline-offset-4">
-                ฟีดงานสำหรับผู้ดูแล (Swipe)
+                หางานสำหรับผู้ดูแล
               </Link>
             </li>
           </ul>
@@ -83,12 +83,12 @@ export default function Footer() {
             </li>
             <li>
               <Link href="/matches" className="hover:text-[#D946EF] underline underline-offset-4">
-                ศูนย์การจับคู่ (Matches)
+                ศูนย์การจับคู่
               </Link>
             </li>
             <li>
               <Link href="/ai-lab" className="hover:text-[#D946EF] underline underline-offset-4">
-                AI Lab: ทดสอบการจับคู่และสรุป
+                ทดลองระบบจับคู่
               </Link>
             </li>
           </ul>
@@ -97,7 +97,7 @@ export default function Footer() {
             onClick={handleReset}
             className="w-full min-h-[44px] px-3 py-2 text-xs font-mono font-bold bg-white text-rose-700 border-2 border-indigo-950 riso-shadow-sm hover:bg-rose-50 riso-btn-active flex items-center justify-center gap-1.5"
           >
-            <span>↺ ล้างข้อมูลทดลอง (Reset Seed)</span>
+            <span>↺ ล้างข้อมูลทดลอง</span>
           </button>
           {resetSuccess && (
             <p className="text-sm font-mono text-emerald-700 font-bold mt-1.5 text-center">
@@ -108,7 +108,7 @@ export default function Footer() {
       </div>
 
       <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-stone-300 flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-stone-600 gap-2">
-        <p>© 2026 JobGist with Care. Powered by Supabase Schema v3 & FastAPI LLM Engine.</p>
+        <p>© 2026 JobGist with Care</p>
         <p className="flex items-center gap-2">
           <span>Senior Project · MUIC Computer Engineering</span>
           <span>•</span>
